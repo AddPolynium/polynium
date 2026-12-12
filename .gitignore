@@ -11,3 +11,6 @@ node_modules/
 keystore*/
 # OS
 .DS_Store
+# Rust
+verification/target/
+verification/**/target/

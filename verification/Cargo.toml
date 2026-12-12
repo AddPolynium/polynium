@@ -1,0 +1,12 @@
+# Workspace root for the verification folder, so `verification/` (with PROPERTIES.md) can be
+# uploaded to Aristotle as one project. The only member is the Rust reference crate.
+[workspace]
+members = ["polynium-math"]
+resolver = "2"
+
+# Overflow checks on in every profile: a native integer overflow is a panic, never a silent wrap.
+[profile.dev]
+overflow-checks = true
+
+[profile.release]
+overflow-checks = true

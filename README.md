@@ -35,6 +35,7 @@ the calls, and the docs. The app, the bot and the infrastructure are not part of
 - [Repo layout](#repo-layout)
 - [Build and test](#build-and-test)
 - [SDK quick start](#sdk-quick-start)
+- [Formal verification (in progress)](#formal-verification-in-progress)
 - [Security and status](#security-and-status)
 - [Not in this repo](#not-in-this-repo)
 - [Links](#links)
@@ -149,7 +150,8 @@ Public RPC: `https://rpc.mainnet.chain.robinhood.com`. Multicall3: `0xcA11bde059
 │   ├── src/                Liquidity Book v2.2 (LBFactory, LBPair, LBRouter, LBQuoter, LBToken, libraries,
 │   │                       interfaces) + PolyniumLens.sol
 │   ├── test/               LB's unit tests + PolyniumLens.t.sol
-│   ├── script/             Deploy.s.sol, PolyniumDeploy.sol, PolyniumPresets.sol
+│   ├── script/             Deploy.s.sol, PolyniumDeploy.sol, PolyniumPresets.sol,
+│   │                       verification/Vectors.s.sol (differential vectors for the Rust reference)
 │   ├── deployments/        robinhood.json (public addresses)
 │   ├── lib/                git submodules: forge-std, openzeppelin-contracts(-upgradeable)
 │   ├── foundry.toml
@@ -160,6 +162,8 @@ Public RPC: `https://rpc.mainnet.chain.robinhood.com`. Multicall3: `0xcA11bde059
 │   ├── test/               node:test suites + price fixtures from the contracts
 │   └── scripts/gen-abi.mjs regenerates src/abi.js from contracts/out
 ├── docs/                   bins and prices, shapes, fees, positions, risks
+├── verification/           formal verification with Aristotle: Rust reference of the bin math, vectors,
+│                           PROPERTIES.md, run prompts
 └── LICENSE
 ```
 
@@ -225,6 +229,20 @@ const data = encodeCall('LBRouter', 'addLiquidity', [params]);   // send to the 
 ```
 
 See the JSDoc in [sdk/src/](sdk/src/) for every option.
+
+## Formal verification (in progress)
+
+We are integrating Polynium with **Aristotle**, the formal verification AI from Harmonic
+([@HarmonicMath](https://x.com/HarmonicMath)). Aristotle verifies Rust, C and Verilog, not Solidity. So
+[`verification/`](verification/) holds a dependency-free Rust reference implementation of the pure bin
+math, which covers prices, `log2`/`pow`, full-precision division, fees and swap amounts. It also holds
+the 15 properties we will ask Aristotle to prove ([`verification/PROPERTIES.md`](verification/PROPERTIES.md)).
+
+The Rust matches the Solidity libraries bit for bit on 8,454 differential vectors recorded from the real
+contracts (`cargo test --release` in `verification/`). Proofs will cover the Rust reference
+implementation, which matches the Solidity on those recorded vectors. They are not a proof of the
+deployed contracts. No run has started yet: every property is *Planned*, and results will be
+published in [`verification/`](verification/) and on [polynium.app/verify](https://polynium.app/verify).
 
 ## Security and status
 

@@ -1,0 +1,15 @@
+[package]
+name = "polynium-math"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Rust reference implementation of Polynium's Liquidity Book v2.2 bin math (PriceHelper, Uint128x128Math, Uint256x256Math, FeeHelper, PairParameterHelper fees, BinHelper amounts), for formal verification with Aristotle."
+repository = "https://github.com/AddPolynium/polynium"
+publish = false
+
+# No dependencies on purpose: everything Aristotle verifies is in this crate.
+
+[lib]
+path = "src/lib.rs"
+
+# Profiles (overflow-checks = true in dev and release) live in the workspace root, ../Cargo.toml.

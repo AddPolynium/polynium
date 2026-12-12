@@ -11,7 +11,12 @@ solc_version = "0.8.20"
 evm_version = "paris"
 optimizer = true
 optimizer_runs = 800
-fs_permissions = [{ access = "read-write", path = "./deployments" }, { access = "read", path = "./" }]
+fs_permissions = [
+    { access = "read-write", path = "./deployments" },
+    { access = "read", path = "./" },
+    # script/verification/Vectors.s.sol writes the Rust reference's differential vectors here
+    { access = "read-write", path = "../verification/polynium-math/vectors" },
+]
 # forge >= 1.0 refuses expectRevert on internal library calls unless allowed; LB's library tests rely on it.
 allow_internal_expect_revert = true
 # LB's oracle tests grow the oracle to 65,535 samples, which needs more than forge's default 2^30 test gas.
