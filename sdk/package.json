@@ -1,0 +1,26 @@
+{
+  "name": "@polynium/dlmm-sdk",
+  "version": "0.1.0",
+  "description": "Bin math, liquidity shapes, an ABI codec and call builders for Polynium (Liquidity Book v2.2 on Robinhood Chain). Pure ES modules, no dependencies.",
+  "license": "MIT",
+  "private": false,
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./math": "./src/math.js",
+    "./strategy": "./src/strategy.js",
+    "./calls": "./src/calls.js",
+    "./abi": "./src/abi.js"
+  },
+  "files": ["src"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "abi": "node scripts/gen-abi.mjs",
+    "abi:check": "node scripts/gen-abi.mjs --check"
+  },
+  "repository": { "type": "git", "url": "https://github.com/AddPolynium/polynium.git", "directory": "sdk" },
+  "homepage": "https://polynium.app/docs",
+  "keywords": ["dlmm", "liquidity-book", "amm", "robinhood-chain", "evm"]
+}
