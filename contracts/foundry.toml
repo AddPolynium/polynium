@@ -1,0 +1,30 @@
+# Polynium contracts: a fork of Liquidity Book v2.2 (lfj-gg/joe-v2 at 067c6cc, MIT) plus PolyniumLens.
+# Build settings are LB's own (solc 0.8.20, paris, optimizer 800 runs) so the pair, factory, router and quoter
+# compile to the same code LB audited and ships. Robinhood Chain (Arbitrum Orbit) runs paris bytecode unchanged.
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+test = "test"
+script = "script"
+solc_version = "0.8.20"
+evm_version = "paris"
+optimizer = true
+optimizer_runs = 800
+fs_permissions = [{ access = "read-write", path = "./deployments" }, { access = "read", path = "./" }]
+# forge >= 1.0 refuses expectRevert on internal library calls unless allowed; LB's library tests rely on it.
+allow_internal_expect_revert = true
+# LB's oracle tests grow the oracle to 65,535 samples, which needs more than forge's default 2^30 test gas.
+gas_limit = 9223372036854775807
+
+[fuzz]
+runs = 256
+
+[rpc_endpoints]
+robinhood = "https://rpc.mainnet.chain.robinhood.com"
+
+[fmt]
+line_length = 120
+
+[lint]
+lint_on_build = false
