@@ -9,7 +9,7 @@ Aristotle (Harmonic), project "polynium-math fees (P9-P13)", 13 Dec 2026 UTC, 03
 | P11 | Proved | For `f <= MAX_FEE`, `get_fee_amount(a, f)` never panics and returns `Ok(v)` with `v = ceil(a*f / (10^18 - f))`, and `v < 2^128`. |
 | P12 | Proved | For `f <= MAX_FEE`, `get_composition_fee(a, f)` never panics and returns `Ok(v)` with `v = floor(a*f*(f + 10^18) / 10^36)`, and `v <= floor(11a/100)`. |
 | P13 | Proved | For any `u128` inputs, `get_protocol_fee_amount(fee, share)` never panics; it returns `Err(ProtocolShareTooLarge)` exactly when `share > 2500`, otherwise `Ok(v)` with `v = floor(fee*share / 10000) <= floor(fee/4) <= fee`. |
-| P9.returns to P13.returns | Open | That every call actually returns. Aristotle proved each call is finite and reaches its return unless the machine fails to supply stack memory; marking these rows proved needs that assumption accepted. Pending. |
+| P9.returns to P13.returns | Proved, with one extra assumption | Every call returns. Proved after the owner accepted the assumption that stack allocation does not run out of memory (call made from a single-threaded process), on 13 Dec 2026 during run 2. |
 
 Every proof covers all `u128` inputs and is checked against the code as built in release mode, overflow checks on, no features.
 
