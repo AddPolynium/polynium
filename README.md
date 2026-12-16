@@ -24,6 +24,7 @@ the calls, the reference agent for Agentic DLMM, the formal verification work an
 - Agentic DLMM: [polynium.app/agentic](https://polynium.app/agentic) (reference agent in [agent/](agent/))
 - PnL cards: [polynium.app/pnl](https://polynium.app/pnl) (how the numbers are read: [docs/pnl-cards.md](docs/pnl-cards.md))
 - Forum: [polynium.app/forum](https://polynium.app/forum)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Telegram bot: [t.me/polynium_bot](https://t.me/polynium_bot)
 - X: [x.com/AddPolynium](https://x.com/AddPolynium)
 
@@ -309,6 +310,7 @@ operations tooling stay private. Everything needed to read, verify and integrate
 - PnL cards: https://polynium.app/pnl
 - Forum: https://polynium.app/forum
 - Verification: https://polynium.app/verify
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Telegram bot: https://t.me/polynium_bot
 - X: https://x.com/AddPolynium
 - Explorer: https://robinhoodchain.blockscout.com
