@@ -29,8 +29,8 @@ Solidity fork of Liquidity Book v2.2. So the integration works like this:
 
 **Scope, plainly.** A proof covers the Rust reference implementation, which matches the Solidity on
 8,454 recorded vectors. The vectors show the two agree on those inputs; they do not prove the two agree
-on every input. This is not a proof of the deployed contracts. No Aristotle run has started yet, so
-every property is *Planned*. Status updates are prelim until a run's results are published below.
+on every input. This is not a proof of the deployed contracts. Two Aristotle runs are in (see Results below):
+12 of the 15 properties are proved, and P8, P14 and P15 are *Planned*.
 
 ## Run the vector check
 
@@ -78,7 +78,8 @@ earlier proofs.
 
 | Run | Date (UTC) | Properties | Result | Link |
 |-----|------------|------------|--------|------|
-| none yet | | | | |
+| 1 | 13 Dec 2026, 03:32 to 05:56 | P9 to P13 (fees) | 5 of 5 proved | [results/run1-fees/RESULT.md](results/run1-fees/RESULT.md) |
+| 2 | 13 Dec 2026, 06:54 to 08:29 | P1 to P7 (prices) | 7 of 7 proved | [results/run2-prices/RESULT.md](results/run2-prices/RESULT.md) |
 
 Each run's statuses go into [`PROPERTIES.md`](PROPERTIES.md) with the run link. Each result is
 reported with the assumptions and the verification boundary from that run's summary.

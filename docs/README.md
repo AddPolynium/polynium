@@ -10,5 +10,6 @@ liquidity providers choose where their liquidity sits, and swaps pay fees that r
 3. [Fees](fees.md)
 4. [Positions and creating a pool](positions.md)
 5. [Risks](risks.md)
+6. [PnL cards: how the numbers are read](pnl-cards.md)
 
 For the contracts themselves, see [contracts/README.md](../contracts/README.md).

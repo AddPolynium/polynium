@@ -1,0 +1,17 @@
+{
+  "name": "polynium-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reference agent for Agentic DLMM on Polynium (Robinhood Chain): plans through Polynium's MCP server, checks them against your rules locally, dry run unless --send.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "once": "node polynium-agent.mjs --rules rules.json --once",
+    "start": "node polynium-agent.mjs --rules rules.json",
+    "test": "node --test polynium-agent.test.mjs"
+  },
+  "dependencies": {
+    "viem": "2.58.10"
+  }
+}

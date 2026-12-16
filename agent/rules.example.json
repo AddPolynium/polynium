@@ -1,0 +1,19 @@
+{
+  "note": "Copy to rules.json and edit. Budgets are raw units: ETH (WETH) has 18 decimals, so 0.02 ETH is \"20000000000000000\"; USDG has 6, so 30 USDG is \"30000000\". The agent never adds more than this to a pool.",
+  "defaults": {
+    "strategy": "curve",
+    "binsLeft": 10,
+    "binsRight": 10,
+    "trigger": 2,
+    "minIntervalSec": 3600,
+    "slippageBps": 50,
+    "idSlippage": 5
+  },
+  "pools": [
+    {
+      "pair": "0x2cb45e894b099a80e501cdfcfa807d389d00c4b7",
+      "maxAmountX": "20000000000000000",
+      "maxAmountY": "30000000"
+    }
+  ]
+}

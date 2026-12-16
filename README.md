@@ -17,10 +17,13 @@ liquidity providers choose where their liquidity sits, and swaps pay a fee that 
 
 The contracts are a fork of LFJ's [Liquidity Book v2.2](https://github.com/lfj-gg/joe-v2) (MIT), with a small set of
 changes listed below, plus a read-only lens. This repo holds the contracts, a small JavaScript SDK for the bin math and
-the calls, and the docs. The app, the bot and the infrastructure are not part of it.
+the calls, the reference agent for Agentic DLMM, the formal verification work and the docs. The app, the bot and the infrastructure are not part of it.
 
 - App: [polynium.app](https://polynium.app)
 - Docs: [polynium.app/docs](https://polynium.app/docs) (markdown copy in [docs/](docs/))
+- Agentic DLMM: [polynium.app/agentic](https://polynium.app/agentic) (reference agent in [agent/](agent/))
+- PnL cards: [polynium.app/pnl](https://polynium.app/pnl) (how the numbers are read: [docs/pnl-cards.md](docs/pnl-cards.md))
+- Forum: [polynium.app/forum](https://polynium.app/forum)
 - Telegram bot: [t.me/polynium_bot](https://t.me/polynium_bot)
 - X: [x.com/AddPolynium](https://x.com/AddPolynium)
 
@@ -35,7 +38,8 @@ the calls, and the docs. The app, the bot and the infrastructure are not part of
 - [Repo layout](#repo-layout)
 - [Build and test](#build-and-test)
 - [SDK quick start](#sdk-quick-start)
-- [Formal verification (in progress)](#formal-verification-in-progress)
+- [Agentic DLMM reference agent](#agentic-dlmm-reference-agent)
+- [Formal verification with Aristotle](#formal-verification-with-aristotle)
 - [Security and status](#security-and-status)
 - [Not in this repo](#not-in-this-repo)
 - [Links](#links)
@@ -161,7 +165,9 @@ Public RPC: `https://rpc.mainnet.chain.robinhood.com`. Multicall3: `0xcA11bde059
 │   ├── src/                math.js, strategy.js, calls.js, abi.js, index.js
 │   ├── test/               node:test suites + price fixtures from the contracts
 │   └── scripts/gen-abi.mjs regenerates src/abi.js from contracts/out
-├── docs/                   bins and prices, shapes, fees, positions, risks
+├── agent/                  Agentic DLMM reference agent: plans through Polynium's MCP server, checks each plan
+│                           against your rules on your machine, sends nothing unless --send
+├── docs/                   bins and prices, shapes, fees, positions, risks, PnL cards
 ├── verification/           formal verification with Aristotle: Rust reference of the bin math, vectors,
 │                           PROPERTIES.md, run prompts
 └── LICENSE
@@ -230,24 +236,52 @@ const data = encodeCall('LBRouter', 'addLiquidity', [params]);   // send to the 
 
 See the JSDoc in [sdk/src/](sdk/src/) for every option.
 
-## Formal verification (in progress)
+## Agentic DLMM reference agent
 
-We are integrating Polynium with **Aristotle**, the formal verification AI from Harmonic
-([@HarmonicMath](https://x.com/HarmonicMath)). Aristotle verifies Rust, C and Verilog, not Solidity. So
-[`verification/`](verification/) holds a dependency-free Rust reference implementation of the pure bin
-math, which covers prices, `log2`/`pow`, full-precision division, fees and swap amounts. It also holds
-the 15 properties we will ask Aristotle to prove ([`verification/PROPERTIES.md`](verification/PROPERTIES.md)).
+[`agent/`](agent/) is a small Node.js program (Node 20 or later) that keeps your liquidity around the active bin,
+inside rules you write first. Each pass it asks Polynium's MCP server for a plan (`hold`, `place` or `replace`),
+checks that plan on your machine against the same rules, and prints the transactions it would send. It sends
+nothing unless you pass `--send`. Your key is read from `PRIVATE_KEY`, used to sign on your machine and never sent
+anywhere. The MCP server holds no keys and returns unsigned transactions.
 
-The Rust matches the Solidity libraries bit for bit on 8,454 differential vectors recorded from the real
-contracts (`cargo test --release` in `verification/`). Proofs will cover the Rust reference
-implementation, which matches the Solidity on those recorded vectors. They are not a proof of the
-deployed contracts. No run has started yet: every property is *Planned*, and results will be
-published in [`verification/`](verification/) and on [polynium.app/verify](https://polynium.app/verify).
+```sh
+cd agent
+npm ci
+npm test                          # the local checks, offline
+cp rules.example.json rules.json  # then edit it
+node polynium-agent.mjs --rules rules.json --owner 0xYourWallet --once   # a dry run: prints the plan, sends nothing
+```
+
+The full options are in [agent/README.md](agent/README.md). The service side is described at
+[polynium.app/agentic](https://polynium.app/agentic) and [polynium.app/mcp](https://polynium.app/mcp).
+
+## Formal verification with Aristotle
+
+Polynium is integrating with **Aristotle**, the formal verification AI from Harmonic
+([@HarmonicMath](https://x.com/HarmonicMath)). Aristotle verifies Rust, C and Verilog, not Solidity, so
+[`verification/`](verification/) holds a dependency-free Rust reference of the pure bin math (prices, `log2`/`pow`,
+full-precision division, fees and swap amounts) and the 15 properties Aristotle is asked to prove
+([`verification/PROPERTIES.md`](verification/PROPERTIES.md)).
+
+Two runs are in, both on 13 Dec 2026 (UTC):
+
+| Run | Properties | Result |
+|-----|------------|--------|
+| [1: fees](verification/results/run1-fees/RESULT.md) | P9 to P13: fee cap, fee rounding, fee on top, composition fee, protocol share | 5 of 5 proved |
+| [2: prices](verification/results/run2-prices/RESULT.md) | P1 to P7: base, exponent, price range, price order, center bin, round trip, `log2` and `pow` errors | 7 of 7 proved |
+
+That is 12 of the 15 properties. P8 (full-precision division), P14 (a swap step stays inside its bin) and P15
+(liquidity and withdrawal bounds) come next. Each run's assumptions are listed in its RESULT.md.
+
+What the proofs cover: the Rust reference. It matches the Solidity libraries bit for bit on 8,454 differential
+vectors recorded from the real contracts (`cargo test --release` in `verification/`). That match is tested, not
+proved, so the proofs are not a proof of the deployed contracts. The results are also on
+[polynium.app/verify](https://polynium.app/verify).
 
 ## Security and status
 
-- **Prelim.** Polynium is live on Robinhood Chain and still early. Interfaces outside the LB contracts (the lens, the
-  SDK) may change.
+- **Status.** Polynium is live on Robinhood Chain. Interfaces outside the LB contracts (the lens, the SDK, the agent)
+  may change.
 - **Audits.** Liquidity Book's code has been audited for LFJ. Polynium's changes (the token rename, the preset
   configuration, PolyniumLens, the deploy scripts) have **not** been audited separately.
 - **Admin.** The factory owner holds Liquidity Book's standard powers (fee parameters within LB's caps, presets, quote
@@ -263,13 +297,18 @@ disclosing it publicly.
 
 ## Not in this repo
 
-The web app, the Telegram bot, the indexing and pricing services, and the deployment and operations tooling stay
-private. Everything needed to read, verify and integrate with the contracts is here.
+The web app, the Telegram bot, the MCP server, the forum, the indexing and pricing services, and the deployment and
+operations tooling stay private. Everything needed to read, verify and integrate with the contracts is here.
 
 ## Links
 
 - App: https://polynium.app
 - Docs: https://polynium.app/docs
+- Agentic DLMM: https://polynium.app/agentic
+- MCP for agents: https://polynium.app/mcp
+- PnL cards: https://polynium.app/pnl
+- Forum: https://polynium.app/forum
+- Verification: https://polynium.app/verify
 - Telegram bot: https://t.me/polynium_bot
 - X: https://x.com/AddPolynium
 - Explorer: https://robinhoodchain.blockscout.com
